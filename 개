@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoPharm — 폐의약품 올바른 배출 안내</title>
+
+  <!-- Leaflet (지도, API 키 필요 없음) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-sA+e2Yg6Yz1P4yQ6wSg6q0b2kE0U7xLk3r3qk9m0v+o=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-o9N1j7jv5K3l4gYxq0Gk5bqA3wKp1qz5b7mJk2z8WmM=" crossorigin=""></script>
+
+  <!-- 기본 스타일 -->
+  <style>
+    :root{
+      --max-w:1100px;
+      --accent:#2b8a3e;
+      --muted:#666;
+      --bg:#f7faf7;
+      --card:#ffffff;
+      --gap:18px;
+      font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111;line-height:1.5}
+    .wrap{max-width:var(--max-w);margin:28px auto;padding:24px}
+    header{display:flex;gap:16px;align-items:center}
+    .logo{
+      width:72px;height:72px;border-radius:14px;
+      display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#66bb6a);
+      color:white;font-weight:700;font-size:18px;box-shadow:0 6px 18px rgba(27,76,43,.12)
+    }
+    h1{margin:0;font-size:1.3rem}
+    p.lead{color:var(--muted);margin:6px 0 18px}
+
+    /* 카드 레이아웃 */
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:var(--gap)}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,16,.04)}
+    .section-title{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+    .section-title h2{margin:0;font-size:1.05rem}
+    .pill{background:#eef8ee;color:var(--accent);padding:6px 10px;border-radius:999px;font-weight:600;font-size:.85rem}
+
+    /* 인포 */
+    .infobox{display:flex;gap:12px;align-items:center}
+    .infobox .icon{width:56px;height:56px;border-radius:8px;background:#f0fff0;display:grid;place-items:center;font-weight:700;color:var(--accent)}
+    .stat{font-size:1.6rem;font-weight:700}
+    .muted{color:var(--muted);font-size:.95rem}
+
+    /* 지도 */
+    #map{height:320px;border-radius:10px;overflow:hidden;border:1px solid #eee}
+
+    /* 리스트 */
+    ul.clean{padding:0;margin:0;list-style:none}
+    li.item{padding:10px 8px;border-radius:8px;margin-bottom:10px;border:1px dashed #efefef;display:flex;justify-content:space-between;gap:12px}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+    .btn.alt{background:#fff;color:var(--accent);border:1px solid #e6f0e6}
+
+    /* 참여 섹션 */
+    .upload-area{border:2px dashed #e6f5e8;padding:14px;border-radius:10px;text-align:center;color:var(--muted)}
+    input[type=file]{display:none}
+    .meta{font-size:.88rem;color:var(--muted)}
+
+    /* footer */
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:.9rem;padding:14px 0}
+    /* article text */
+    article p{margin:8px 0}
+    .quote{background:#f7fff7;padding:12px;border-left:4px solid var(--accent);border-radius:6px;color:#133; font-weight:600}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">EcoPharm</div>
+      <div>
+        <h1>EcoPharm — 의약품 폐기물 올바른 배출 안내</h1>
+        <p class="lead">약이 환경으로 흘러가지 않도록, 쉽고 빠르게 배출할 수 있도록 돕는 시민 참여형 안내 페이지입니다.</p>
+      </div>
+    </header>
+
+    <main class="grid" role="main">
+      <!-- 메인 컬럼 -->
+      <section class="card" aria-labelledby="sec-problem">
+        <div class="section-title">
+          <span class="pill">문제의식</span>
+          <h2 id="sec-problem">어떤 문제에 주목했는가?</h2>
+        </div>
+
+        <article>
+          <p><strong>주목한 문제:</strong> 사용 기한이 지난 의약품이나 남은 약을 일반 쓰레기 혹은 하수구에 버리는 관행은 약물 성분이 하천과 토양에 잔류하여 수생 생태계를 교란하고, 항생제 내성균 확산 같은 공중보건 문제를 일으킨다.</p>
+
+          <p><strong>해결의 의미:</strong> 의약품의 올바른 폐기는 환경 보전뿐 아니라 인간 건강 보호와 직결된다. 약학 지식을 통해 약물의 환경 잔류성·독성 정보를 제공하면 시민의 실천을 유도할 수 있다.</p>
+
+          <div style="margin-top:14px" class="section-title">
+            <span class="pill">핵심 아이디어</span>
+            <h2>웹페이지로 실천을 연결</h2>
+          </div>
+
+          <p>웹페이지 <strong>EcoPharm</strong>은 (1) 약품 종류별 안전 폐기 방법, (2) 근처 폐의약품 수거함 위치 안내 지도, (3) 참여 인증 갤러리, (4) 환경 인식 퀴즈를 제공한다. 약학 지식을 근거로 어떤 약이 더 위험한지(예: 항생제, 호르몬제) 안내하여 우선 수거를 권장한다.</p>
+
+          <div style="margin-top:14px" class="section-title">
+            <span class="pill">웹페이지 구성</span>
+            <h2>메인화면 · 섹션 · 인터랙션</h2>
+          </div>
+
+          <p><strong>메인화면:</strong> 슬로건(“당신의 한 알이 지구를 바꿉니다”)과 인포그래픽. 바로 수거함 지도로 이동 가능한 CTA 버튼.</p>
+
+          <p><strong>섹션:</strong></p>
+          <ul>
+            <li>의약품 오염의 원인 & 영향 (인포그래픽)</li>
+            <li>약품별 처리 방법 (분류 카드)</li>
+            <li>수거함 지도 (검색 + 필터)</li>
+            <li>참여 캠페인(인증 업로드) & 후기</li>
+            <li>학습 섹션(퀴즈로 인식 개선)</li>
+          </ul>
+
+          <p><strong>직접 작성한 문구 예시:</strong></p>
+          <div class="quote">“약은 사람을 살리지만, 잘못 버려지면 지구를 아프게 합니다.”</div>
+
+          <div style="margin-top:12px">
+            <h3 style="margin-bottom:6px">구현 소감 & 한계</h3>
+            <p>HTML/CSS와 Leaflet 지도를 이용해 시범 페이지를 완성했다. 한계는 실제 수거함 데이터(공공 DB 연동)와 사용자 인증(사진 업로드 보안, 서버 저장)이 로컬 버전이라 구현되지 않았다는 점이다. 다음 단계로는 정부·지자체의 오픈 API 연동과 백엔드 개발이 필요하다.</p>
+          </div>
+        </article>
+
+        <hr style="margin:18px 0;border:none;border-top:1px solid #f0f0f0">
+
+        <div class="section-title">
+          <span class="pill">성찰</span>
+          <h2>전공과 환경 인식의 변화</h2>
+        </div>
+        <p>약학 지식이 사람 개인의 치료를 넘어 환경과 공중보건에까지 영향을 준다는 점을 직접 연결해볼 수 있었다. 앞으로는 약물 처방·개발 과정에서 환경 영향을 고려하는 것이 중요하다는 인식이 생겼다.</p>
+      </section>
+
+      <!-- 사이드 컬럼 -->
+      <aside>
+        <!-- 인포 카드 -->
+        <div class="card" aria-labelledby="sec-map">
+          <div class="section-title">
+            <h2 id="sec-map">근처 폐의약품 수거함</h2>
+            <span class="pill">지도</span>
+          </div>
+          <div id="map" aria-hidden="false"></div>
+          <p class="meta" style="margin-top:8px">샘플 데이터: 실제 배포 시 공공 DB/API로 교체하세요.</p>
+        </div>
+
+        <!-- 안내 카드 -->
+        <div class="card" style="margin-top:14px">
+          <div class="section-title"><h2>약품 분류별 처리법</h2></div>
+          <ul class="clean">
+            <li class="item"><div><strong>캡슐/정제</strong><div class="muted">불연속 차단(안전봉투), 지정 수거함</div></div><a class="btn" href="#!">자세히</a></li>
+            <li class="item"><div><strong>수액/주사</strong><div class="muted">병원·약국 수거 권장(주사 바늘 별도 처리)</div></div><a class="btn" href="#!">자세히</a></li>
+            <li class="item"><div><strong>연고·크림</strong><div class="muted">소량은 내용물 제거 후 포장</div></div><a class="btn" href="#!">자세히</a></li>
+          </ul>
+        </div>
+
+        <!-- 참여 업로드 -->
+        <div class="card" style="margin-top:14px">
+          <div class="section-title"><h2>참여 인증</h2><span class="pill">#에코팜</span></div>
+          <div class="upload-area" id="uploadArea">
+            <p style="margin:8px 0">약국에서 수거 인증샷을 찍어 업로드해 주세요.</p>
+            <label class="btn alt" for="fileInput">인증 사진 업로드</label>
+            <input id="fileInput" type="file" accept="image/*">
+            <p class="meta">※ 현재는 로컬 미리보기만 지원됩니다. 서버 저장 기능은 추후 구현 필요.</p>
+            <div id="preview" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <!-- 퀴즈 카드 -->
+        <div class="card" style="margin-top:14px">
+          <div class="section-title"><h2>짧은 퀴즈</h2></div>
+          <p>Q: 항생제를 물에 버리면 왜 문제가 되나요?</p>
+          <button class="btn" onclick="alert('정답: 항생제 성분은 수생 생물에 영향을 주고, 내성균 확산을 촉진할 수 있습니다.')">정답 보기</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <small>제작: EcoPharm (학습용 데모) — 약학 전공 연계 프로젝트 예시</small>
+    </footer>
+  </div>
+
+  <!-- 스크립트: 지도와 업로드 미리보기 -->
+  <script>
+    // 초기 지도 설정 (샘플 좌표 3개 — 실제 데이터로 대체하세요)
+    const map = L.map('map').setView([37.5665, 126.9780], 12); // 서울 중심
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 샘플 수거함 위치 (예시)
+    const pickupPoints = [
+      {name: "홍길동약국", lat:37.5705, lng:126.982, info:"운영시간: 09:00-18:00"},
+      {name: "푸른약국", lat:37.5597, lng:126.9758, info:"운영시간: 10:00-20:00"},
+      {name: "한강약국", lat:37.5512, lng:126.9882, info:"운영시간: 09:30-19:00"}
+    ];
+
+    pickupPoints.forEach(p => {
+      const marker = L.marker([p.lat, p.lng]).addTo(map);
+      marker.bindPopup(`<strong>${p.name}</strong><div style="font-size:.9rem;color:#666">${p.info}</div><div style="margin-top:6px"><a href='https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}' target='_blank'>길찾기</a></div>`);
+    });
+
+    // 파일 업로드 미리보기 (로컬 전용)
+    const fileInput = document.getElementById('fileInput');
+    const preview = document.getElementById('preview');
+    fileInput.addEventListener('change', e => {
+      preview.innerHTML = "";
+      const file = e.target.files[0];
+      if(!file) return;
+      const img = document.createElement('img');
+      img.style.maxWidth = '100%';
+      img.style.borderRadius = '8px';
+      img.style.marginTop = '8px';
+      img.alt = '업로드 이미지 미리보기';
+      const reader = new FileReader();
+      reader.onload = () => img.src = reader.result;
+      reader.readAsDataURL(file);
+      preview.appendChild(img);
+    });
+
+    // 접근성: 지도 포커스 설명 추가 (간단)
+    document.getElementById('map').setAttribute('role','region');
+    document.getElementById('map').setAttribute('aria-label','폐의약품 수거함 위치 지도');
+  </script>
+</body>
+</html>
